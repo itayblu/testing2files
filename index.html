@@ -3,188 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ANIMAGENT // Retro Animation Portal</title>
-    <style>
-        @font-face { font-family: 'VT323Local'; src: local('VT323'); }
-        :root {
-            --bg: #000022;
-            --fg: #00ffcc;
-            --accent: #ff00ff;
-            --warn: #ffff00;
-            --panel: #001144;
-            --scanline: rgba(255,255,255,0.05);
-        }
-        html, body {
-            height: 100%;
-            overflow: hidden;
-        }
-        body {
-            margin: 0;
-            background: radial-gradient(ellipse at center, #000033 0%, #000013 60%, #000009 100%);
-            color: var(--fg);
-            font-family: 'VT323Local', 'Courier New', monospace;
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 4px rgba(0,255,204,0.4);
-            position: relative;
-        }
-        .crt::after {
-            content: '';
-            position: absolute;
-            left: 0; right: 0; top: 0; bottom: 0;
-            background: repeating-linear-gradient(
-                to bottom,
-                transparent 0px,
-                transparent 2px,
-                var(--scanline) 3px,
-                transparent 4px
-            );
-            pointer-events: none;
-            mix-blend-mode: screen;
-        }
-        .noise { position: absolute; inset: 0; pointer-events: none; opacity: 0.06; mix-blend-mode: screen; }
-        .stage {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            grid-template-rows: 54px 1fr 42px;
-        }
-        .topbar {
-            background: linear-gradient(180deg, #002255, #000a1a);
-            border-bottom: 2px ridge #1155aa;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 14px;
-        }
-        .logo {
-            font-size: 26px;
-            color: var(--warn);
-            text-shadow: 0 0 6px rgba(255,255,0,0.6), 0 0 14px rgba(255,255,0,0.2);
-        }
-        .nav {
-            margin-left: auto;
-            display: flex;
-            gap: 16px;
-            font-size: 18px;
-        }
-        .nav a { color: var(--fg); text-decoration: none; border-bottom: 1px dotted var(--fg); }
-        .nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-        .hero {
-            position: relative;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            padding: 28px;
-        }
-        .panel {
-            background: linear-gradient(180deg, rgba(0,32,96,0.6), rgba(0,16,48,0.6));
-            border: 3px outset #114488;
-            padding: 16px;
-            box-shadow: inset 0 0 32px rgba(0,255,255,0.08), 0 0 24px rgba(0,255,255,0.06);
-        }
-        .marquee {
-            white-space: nowrap;
-            overflow: hidden;
-            border: 2px inset #2266aa;
-            padding: 8px 0;
-            background: #001a44;
-            color: #a0ffe5;
-            font-size: 18px;
-        }
-        .marquee span { display: inline-block; padding-left: 100%; animation: scroll 18s linear infinite; }
-        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-        .title {
-            font-size: 64px;
-            line-height: 0.9;
-            color: #aaffff;
-            text-shadow: 0 0 10px #00ffee, 0 0 24px rgba(0, 255, 255, 0.5);
-        }
-        .subtitle { font-size: 22px; color: #ffb3ff; margin-top: 8px; }
-        .btns { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; }
-        .btn {
-            background: linear-gradient(180deg, #00ffaa, #009977);
-            color: #001a22;
-            border: 3px outset #11ccaa;
-            padding: 8px 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-        .btn:hover { filter: brightness(1.15) saturate(1.2); }
-        .footer {
-            display: flex; align-items: center; justify-content: space-between; padding: 6px 14px;
-            background: linear-gradient(180deg, #000a1a, #000410);
-            border-top: 2px ridge #1155aa;
-            font-size: 16px;
-        }
-        .counter { color: #99ffdd; }
-        .blink { animation: blink 1.2s steps(2) infinite; }
-        @keyframes blink { 50% { opacity: 0.25; } }
-        .stars, .cursor-trail { position: absolute; inset: 0; pointer-events: none; }
-        .star { position: absolute; width: 2px; height: 2px; background: #ccffff; box-shadow: 0 0 8px #99ffff; opacity: 0.7; }
-        .glitch { position: relative; display: inline-block; }
-        .glitch::before, .glitch::after {
-            content: attr(data-text);
-            position: absolute; left: 0; top: 0; width: 100%;
-            clip-path: inset(0 0 0 0);
-        }
-        .glitch::before { color: var(--accent); transform: translate(2px,0); mix-blend-mode: screen; animation: glitch1 2.5s infinite linear alternate-reverse; }
-        .glitch::after { color: var(--warn); transform: translate(-2px,0); mix-blend-mode: screen; animation: glitch2 2.8s infinite linear alternate-reverse; }
-        @keyframes glitch1 { 10% { clip-path: inset(10% 0 0 0); } 40% { clip-path: inset(0 0 35% 0); } 70% { clip-path: inset(20% 0 10% 0); } }
-        @keyframes glitch2 { 15% { clip-path: inset(0 0 15% 0); } 50% { clip-path: inset(30% 0 0 0); } 85% { clip-path: inset(5% 0 25% 0); } }
-    </style>
+    <title>ANIMAGENT - Epic Animation Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
 <body>
-    <div class="crt">
-        <div class="stage">
-            <div class="topbar">
-                <div class="logo">★ ANIMAGENT // v2.003</div>
-                <div class="nav">
-                    <a href="#">home</a>
-                    <a href="#">gallery</a>
-                    <a href="#">downloads</a>
-                    <a href="#">guestbook</a>
-                </div>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="logo">
+                <h1 class="main-title">ANIMAGENT</h1>
+                <div class="subtitle">EPIC ANIMATION PORTAL</div>
             </div>
-            <div class="hero">
-                <div class="panel">
-                    <div class="marquee"><span>WELCOME TRAVELER // ENTER THE ANIMATION DIMENSION // BEST VIEWED IN 1024x768 // MADE WITH FRAMES // POWERED BY DREAMS ✶ ✶ ✶</span></div>
-                    <div style="margin-top:14px">
-                        <div class="title glitch" data-text="ANIMAGENT">ANIMAGENT</div>
-                        <div class="subtitle">retro animation portal // circa 2000</div>
-                        <div class="btns">
-                            <button class="btn" id="btn-enter">enter site</button>
-                            <button class="btn" id="btn-demo">view demo reel</button>
-                            <button class="btn" id="btn-guest">sign guestbook</button>
-                        </div>
+
+            <div class="visitor-counter">
+                <marquee behavior="scroll" direction="left" scrollamount="3">
+                    <span class="blink">VISITORS: 1337 | LAST UPDATED: 2003 | BEST VIEWED IN NETSCAPE 4.0</span>
+                </marquee>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav-links">
+                <a href="#" class="nav-link">HOME</a>
+                <a href="#" class="nav-link">ANIMATIONS</a>
+                <a href="#" class="nav-link">GIFS</a>
+                <a href="#" class="nav-link">FLASH</a>
+                <a href="#" class="nav-link">LINKS</a>
+                <a href="#" class="nav-link">ABOUT</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="hero-section">
+                <div class="hero-text">
+                    <h2 class="hero-title">WELCOME TO THE FUTURE OF ANIMATION</h2>
+                    <p class="hero-description">
+                        Experience the most EPIC collection of animations, GIFs, and interactive media from the golden age of the internet!
+                    </p>
+                </div>
+
+                <div class="animation-showcase">
+                    <div class="rotating-cube"></div>
+                    <div class="floating-elements">
+                        <div class="float-item" style="animation-delay: 0s">★</div>
+                        <div class="float-item" style="animation-delay: 1s">⚡</div>
+                        <div class="float-item" style="animation-delay: 2s">💫</div>
+                        <div class="float-item" style="animation-delay: 3s">🌟</div>
                     </div>
                 </div>
-                <div class="panel" style="display:grid;grid-template-rows:auto 1fr auto;gap:10px;">
-                    <div class="marquee"><span>HOT NEWS: new sprites! // looping gifs unlocked // cpu fans rejoice</span></div>
-                    <div id="ticker" style="font-size:18px; line-height:1.4; color:#c8ffee; overflow:hidden;">
-                        <div>> loading modules<span class="blink">_</span></div>
-                        <div>> preheating pixels<span class="blink">_</span></div>
-                        <div>> rendering twinkles<span class="blink">_</span></div>
-                        <div>> syncing frames<span class="blink">_</span></div>
-                        <div>> ready. press ENTER.<span class="blink">_</span></div>
-                    </div>
-                    <div style="display:flex;gap:10px;align-items:center;">
-                        <div style="width:10px;height:10px;background:#00ffaa;box-shadow:0 0 8px #00ffaa"></div>
-                        <div style="width:10px;height:10px;background:#ff00ff;box-shadow:0 0 8px #ff00ff"></div>
-                        <div style="width:10px;height:10px;background:#ffff00;box-shadow:0 0 8px #ffff00"></div>
-                        <div style="font-size:16px;color:#99ffdd">palette online</div>
+            </div>
+
+            <!-- Feature Grid -->
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <h3>ANIMATED GIFS</h3>
+                    <p>The best collection of pixel art animations</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>FLASH GAMES</h3>
+                    <p>Interactive experiences that will blow your mind</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>ART GALLERY</h3>
+                    <p>Digital art from the masters of animation</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <h3>WEB LINKS</h3>
+                    <p>Links to the coolest animation sites on the net</p>
+                </div>
+            </div>
+
+            <!-- Newsletter Signup -->
+            <div class="newsletter">
+                <h3 class="blink">JOIN OUR MAILING LIST!</h3>
+                <p>Get notified when we add new EPIC animations!</p>
+                <div class="signup-form">
+                    <input type="email" placeholder="ENTER YOUR EMAIL" class="email-input">
+                    <button class="signup-btn">SUBSCRIBE NOW!</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>QUICK LINKS</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Animations</a></li>
+                        <li><a href="#">Gallery</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>ABOUT ANIMAGENT</h4>
+                    <p>Your source for the most EPIC animations on the internet since 2003!</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>CONNECT</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-link">ICQ</a>
+                        <a href="#" class="social-link">AIM</a>
+                        <a href="#" class="social-link">YAHOO</a>
+                        <a href="#" class="social-link">MSN</a>
                     </div>
                 </div>
             </div>
-            <div class="footer">
-                <div>© 2000–2003 ANIMAGENT // best viewed in Netscape 4.7</div>
-                <div class="counter">visitor: <span id="counter">000000</span></div>
+
+            <div class="copyright">
+                <marquee behavior="scroll" direction="right" scrollamount="2">
+                    © 2003 ANIMAGENT - ALL RIGHTS RESERVED - BEST VIEWED AT 800x600 - NO FRAMES? GET A REAL BROWSER!
+                </marquee>
             </div>
-        </div>
-        <canvas class="noise" id="noise"></canvas>
-        <div class="stars" id="stars"></div>
-        <div class="cursor-trail" id="trail"></div>
+        </footer>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>

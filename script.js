@@ -1,114 +1,301 @@
-// ANIMAGENT retro effects JS
-(() => {
-    const starsRoot = document.getElementById('stars');
-    const trailRoot = document.getElementById('trail');
-    const noiseCanvas = document.getElementById('noise');
-    const ctx = noiseCanvas.getContext('2d');
-    const counterEl = document.getElementById('counter');
-    const btnEnter = document.getElementById('btn-enter');
-    const btnDemo = document.getElementById('btn-demo');
-    const btnGuest = document.getElementById('btn-guest');
+// Early 2000s Animation Website JavaScript
+// Epic interactive effects for ANIMAGENT
 
-    function resize() {
-        noiseCanvas.width = window.innerWidth;
-        noiseCanvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener('resize', resize);
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize all the epic effects
+    initMouseFollower();
+    initColorCycler();
+    initClickEffects();
+    initTypingEffect();
+    initFloatingParticles();
+    initVisitorCounter();
+});
 
-    // Starfield
-    const starCount = Math.min(180, Math.floor(window.innerWidth / 8));
-    const stars = [];
-    for (let i = 0; i < starCount; i++) {
-        const s = document.createElement('div');
-        s.className = 'star';
-        const x = Math.random() * window.innerWidth;
-        const y = Math.random() * window.innerHeight;
-        const size = Math.random() * 2 + 1;
-        const o = 0.4 + Math.random() * 0.6;
-        s.style.left = x + 'px';
-        s.style.top = y + 'px';
-        s.style.width = size + 'px';
-        s.style.height = size + 'px';
-        s.style.opacity = o.toFixed(2);
-        starsRoot.appendChild(s);
-        stars.push({ el: s, base: o });
+// Mouse follower effect - classic 2000s cursor trail
+function initMouseFollower() {
+    const follower = document.createElement('div');
+    follower.className = 'mouse-follower';
+    follower.innerHTML = '⚡';
+    document.body.appendChild(follower);
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let followerX = 0;
+    let followerY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+
+    function updateFollower() {
+        followerX += (mouseX - followerX) * 0.1;
+        followerY += (mouseY - followerY) * 0.1;
+
+        follower.style.left = followerX - 15 + 'px';
+        follower.style.top = followerY - 15 + 'px';
+
+        requestAnimationFrame(updateFollower);
     }
+
+    updateFollower();
+}
+
+// Dynamic color cycling for elements
+function initColorCycler() {
+    const elements = document.querySelectorAll('.feature-card, .nav-link, .social-link');
+    let colorIndex = 0;
+    const colors = ['#ff00ff', '#00ffff', '#ffff00', '#ff6600', '#66ff00'];
+
     setInterval(() => {
-        for (let i = 0; i < stars.length; i++) {
-            const t = stars[i];
-            const jitter = (Math.random() - 0.5) * 0.35;
-            let next = Math.max(0.15, Math.min(1, t.base + jitter));
-            t.el.style.opacity = next.toFixed(2);
-        }
-    }, 180);
+        colorIndex = (colorIndex + 1) % colors.length;
+        elements.forEach(element => {
+            element.style.borderColor = colors[colorIndex];
+        });
+    }, 2000);
+}
 
-    // Cursor trail
-    const trailPool = [];
-    const poolSize = 18;
-    for (let i = 0; i < poolSize; i++) {
-        const dot = document.createElement('div');
-        dot.style.position = 'absolute';
-        dot.style.width = '8px';
-        dot.style.height = '8px';
-        dot.style.borderRadius = '50%';
-        dot.style.background = 'radial-gradient(circle at 30% 30%, #ffffff, #99ffee)';
-        dot.style.boxShadow = '0 0 10px #66ffee, 0 0 18px #33ffee';
-        dot.style.opacity = '0';
-        trailRoot.appendChild(dot);
-        trailPool.push({ el: dot, x: 0, y: 0 });
-    }
-    let idx = 0;
-    window.addEventListener('mousemove', (e) => {
-        const dot = trailPool[idx];
-        dot.x = e.clientX - 4;
-        dot.y = e.clientY - 4;
-        dot.el.style.transform = `translate(${dot.x}px, ${dot.y}px)`;
-        dot.el.style.opacity = '1';
-        setTimeout(() => { dot.el.style.opacity = '0'; }, 220);
-        idx = (idx + 1) % poolSize;
+// Click effects - epic particle explosions
+function initClickEffects() {
+    document.addEventListener('click', (e) => {
+        createParticleExplosion(e.clientX, e.clientY);
     });
 
-    // CRT noise
-    function drawNoise() {
-        const imageData = ctx.createImageData(noiseCanvas.width, noiseCanvas.height);
-        const data = imageData.data;
-        for (let i = 0; i < data.length; i += 4) {
-            const v = (Math.random() * 255) | 0;
-            data[i] = 10;      // R
-            data[i + 1] = v;   // G
-            data[i + 2] = 20;  // B
-            data[i + 3] = 18;  // A
-        }
-        ctx.putImageData(imageData, 0, 0);
-        requestAnimationFrame(drawNoise);
-    }
-    requestAnimationFrame(drawNoise);
+    // Special effects for buttons
+    const buttons = document.querySelectorAll('button, .nav-link, .social-link');
+    buttons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            this.style.animation = 'none';
+            setTimeout(() => {
+                this.style.animation = 'bounce 0.5s ease';
+            }, 10);
 
-    // Fake counter
-    function pad(num, size) { return (Array(size).join('0') + num).slice(-size); }
-    const key = 'animagent_visits';
-    let count = parseInt(localStorage.getItem(key) || '0', 10) || 0;
-    count += 1 + Math.floor(Math.random() * 3);
-    localStorage.setItem(key, String(count));
-    if (counterEl) counterEl.textContent = pad(count, 6);
-
-    // Buttons
-    function blip(msg) {
-        const t = document.getElementById('ticker');
-        if (!t) return;
-        const line = document.createElement('div');
-        line.textContent = `> ${msg}`;
-        t.appendChild(line);
-        t.scrollTop = t.scrollHeight;
-    }
-    if (btnEnter) btnEnter.addEventListener('click', () => blip('entering portal...'));
-    if (btnDemo) btnDemo.addEventListener('click', () => blip('loading demo reel...'));
-    if (btnGuest) btnGuest.addEventListener('click', () => blip('guestbook not found (2001).'));
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            btnEnter && btnEnter.click();
-        }
+            // Play "click" sound effect (visual representation)
+            showSoundEffect(this, 'CLICK!');
+        });
     });
-})();
+}
+
+function createParticleExplosion(x, y) {
+    for (let i = 0; i < 10; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.innerHTML = ['★', '⚡', '💫', '🌟', '✨'][Math.floor(Math.random() * 5)];
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+        particle.style.color = ['#ff00ff', '#00ffff', '#ffff00'][Math.floor(Math.random() * 3)];
+        document.body.appendChild(particle);
+
+        const angle = (Math.PI * 2 * i) / 10;
+        const velocity = Math.random() * 100 + 50;
+
+        let particleX = x;
+        let particleY = y;
+
+        function animateParticle() {
+            particleX += Math.cos(angle) * 5;
+            particleY += Math.sin(angle) * 5;
+
+            particle.style.left = particleX + 'px';
+            particle.style.top = particleY + 'px';
+            particle.style.opacity = particle.style.opacity - 0.02;
+
+            if (parseFloat(particle.style.opacity) > 0) {
+                requestAnimationFrame(animateParticle);
+            } else {
+                particle.remove();
+            }
+        }
+
+        animateParticle();
+    }
+}
+
+// Typing effect for hero text
+function initTypingEffect() {
+    const heroTitle = document.querySelector('.hero-title');
+    const originalText = heroTitle.textContent;
+    heroTitle.textContent = '';
+
+    let i = 0;
+    const typingInterval = setInterval(() => {
+        if (i < originalText.length) {
+            heroTitle.textContent += originalText.charAt(i);
+            i++;
+        } else {
+            clearInterval(typingInterval);
+            // Add cursor blink effect
+            heroTitle.classList.add('typing-cursor');
+        }
+    }, 100);
+}
+
+// Floating particles background effect
+function initFloatingParticles() {
+    const particleContainer = document.createElement('div');
+    particleContainer.className = 'particle-container';
+    document.body.appendChild(particleContainer);
+
+    function createFloatingParticle() {
+        const particle = document.createElement('div');
+        particle.className = 'floating-particle';
+        particle.innerHTML = ['⬛', '⬜', '▫️', '▪️'][Math.floor(Math.random() * 4)];
+        particle.style.left = Math.random() * 100 + 'vw';
+        particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        particle.style.animationDelay = Math.random() * 10 + 's';
+        particleContainer.appendChild(particle);
+
+        setTimeout(() => {
+            particle.remove();
+        }, 20000);
+    }
+
+    // Create new particles periodically
+    setInterval(createFloatingParticle, 2000);
+}
+
+// Animated visitor counter
+function initVisitorCounter() {
+    const counterElement = document.querySelector('.blink');
+    let visitorCount = 1337;
+
+    setInterval(() => {
+        visitorCount += Math.floor(Math.random() * 3);
+        counterElement.textContent = `VISITORS: ${visitorCount} | LAST UPDATED: ${new Date().getFullYear()} | BEST VIEWED IN NETSCAPE 4.0`;
+    }, 5000);
+}
+
+// Sound effect visual representation
+function showSoundEffect(element, text) {
+    const soundEffect = document.createElement('div');
+    soundEffect.className = 'sound-effect';
+    soundEffect.textContent = text;
+    soundEffect.style.left = element.offsetLeft + element.offsetWidth / 2 + 'px';
+    soundEffect.style.top = element.offsetTop + 'px';
+    document.body.appendChild(soundEffect);
+
+    setTimeout(() => {
+        soundEffect.remove();
+    }, 1000);
+}
+
+// Konami code easter egg (classic 2000s!)
+let konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+let konamiIndex = 0;
+
+document.addEventListener('keydown', (e) => {
+    if (e.code === konamiCode[konamiIndex]) {
+        konamiIndex++;
+        if (konamiIndex === konamiCode.length) {
+            activateKonamiMode();
+            konamiIndex = 0;
+        }
+    } else {
+        konamiIndex = 0;
+    }
+});
+
+function activateKonamiMode() {
+    document.body.classList.add('konami-mode');
+    const title = document.querySelector('.main-title');
+    title.textContent = 'KONAMI MODE ACTIVATED!';
+    title.style.color = '#ff0000';
+    title.style.animation = 'shake 0.5s infinite';
+
+    // Remove konami mode after 10 seconds
+    setTimeout(() => {
+        document.body.classList.remove('konami-mode');
+        title.textContent = 'ANIMAGENT';
+        title.style.color = '#000000';
+        title.style.animation = '';
+    }, 10000);
+}
+
+// CSS for dynamic elements
+const style = document.createElement('style');
+style.textContent = `
+    .mouse-follower {
+        position: fixed;
+        pointer-events: none;
+        font-size: 2rem;
+        z-index: 9999;
+        color: #ffff00;
+        text-shadow: 2px 2px 0px #ff00ff;
+        animation: followerPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes followerPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+    }
+
+    .particle {
+        position: fixed;
+        pointer-events: none;
+        font-size: 1.5rem;
+        z-index: 1000;
+        opacity: 1;
+        text-shadow: 1px 1px 0px #000000;
+    }
+
+    .typing-cursor::after {
+        content: '|';
+        animation: cursorBlink 1s infinite;
+    }
+
+    @keyframes cursorBlink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+    }
+
+    .particle-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .floating-particle {
+        position: absolute;
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 0.8rem;
+        animation: floatUp 20s linear infinite;
+    }
+
+    @keyframes floatUp {
+        from { transform: translateY(100vh); }
+        to { transform: translateY(-100px); }
+    }
+
+    .sound-effect {
+        position: absolute;
+        color: #ffff00;
+        font-weight: bold;
+        font-size: 1.2rem;
+        text-shadow: 2px 2px 0px #ff00ff;
+        animation: soundPop 1s ease-out;
+        pointer-events: none;
+        z-index: 1000;
+    }
+
+    @keyframes soundPop {
+        0% { transform: scale(0); opacity: 1; }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(0); opacity: 0; }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    .konami-mode {
+        animation: rainbowShift 0.5s linear infinite !important;
+    }
+`;
+document.head.appendChild(style);
